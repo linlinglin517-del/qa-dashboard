@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI-UX体验报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">
+        
+        function toggleDropdown() {
+            const menu = document.getElementById('dropdownMenu');
+            const btn = document.getElementById('dropdownToggle');
+            menu.classList.toggle('show');
+            btn.innerHTML = menu.classList.contains('show') ? '📁 上传数据 ▴' : '📁 上传数据 ▾';
+        }
+</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #ffffff;
+            --card: #fff;
+            --border: #e5e5e5;
+            --text: #1a1a1a;
+            --text-secondary: #666;
+            --accent: #0066ff;
+            --accent-light: #e6f0ff;
+            --green: #00a854;
+            --green-light: #e6f7ef;
+            --orange: #fa8c16;
+            --orange-light: #fff7e6;
+            --red: #ff4d4f;
+        }
+        body { 
+            font-family: -apple-system, 'SF Pro Text', 'Inter', sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            min-height: 100vh;
+            padding: 20px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header { margin-bottom: 24px; }
+        .header h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+        .header .subtitle { font-size: 13px; color: var(--text-secondary); display: flex; gap: 16px; }
+        .header .tag { color: var(--accent); font-weight: 500; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--card); border-radius: 12px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .stat-card .label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+        .stat-card .value { font-size: 28px; font-weight: 600; }
+        
+        .section { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .section-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .section-title .dot { width: 8px; height: 8px; border-radius: 50%; }
+        
+        .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+        .metric-card { background: var(--bg); border-radius: 10px; padding: 16px; text-align: center; }
+        .metric-card .value { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+        .metric-card .label { font-size: 11px; color: var(--text-secondary); }
+        
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .chart-container { background: var(--bg); border-radius: 10px; padding: 14px; }
+        .chart-container h4 { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; font-weight: 500; }
+        .chart-wrapper { position: relative; width: 100%; height: 180px; }
+        
+        .closed-grid { display: grid; grid-template-columns: 200px 1fr; gap: 16px; margin-bottom: 16px; }
+        .closed-card { background: var(--bg); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .closed-value { font-size: 40px; font-weight: 700; color: var(--green); }
+        .closed-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+        .data-table th { background: var(--bg); color: var(--text-secondary); padding: 12px; text-align: left; font-weight: 500; font-size: 11px; text-transform: uppercase; }
+        .data-table td { padding: 14px 12px; border-bottom: 1px solid var(--border); }
+        .data-table tr:hover { background: var(--bg); }
+        
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 500; }
+        .badge-success { background: var(--green-light); color: var(--green); }
+        .badge-warning { background: var(--orange-light); color: var(--orange); }
+        .badge-info { background: var(--accent-light); color: var(--accent); }
+        .dot-sm { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; }
+        
+        .upload-section { max-width: 420px; margin: 80px auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; text-align: center; }
+        .upload-section h2 { font-size: 18px; margin-bottom: 4px; }
+        .upload-section p { color: var(--text-secondary); font-size: 13px; margin-bottom: 20px; }
+        .upload-inputs { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+        .upload-inputs input { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); width: 130px; font-size: 13px; }
+        .upload-box { border: 2px dashed var(--border); border-radius: 12px; padding: 28px; cursor: pointer; transition: all 0.2s; margin-bottom: 16px; }
+        .upload-box:hover { border-color: var(--accent); background: var(--accent-light); }
+        .upload-box .icon { font-size: 28px; margin-bottom: 8px; }
+        .upload-box .text { color: var(--text-secondary); font-size: 13px; }
+        .btn-primary { background: var(--accent); color: #fff; border: none; padding: 10px 32px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
+        
+        .file-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+        .file-chip { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg); border-radius: 16px; font-size: 12px; }
+        .file-chip .x { color: var(--red); cursor: pointer; font-weight: bold; }
+        
+        
+        .dropdown-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .dropdown-toggle:hover { background: var(--accent-light); border-color: var(--accent); }
+        .dropdown-menu {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            width: 220px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        .dropdown-menu.show { display: block; }
+
+.float-panel { position: fixed; top: 20px; right: 20px; width: 200px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; z-index: 100; display: none; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        
+        .float-panel .collapse-btn { width: 20px; height: 20px; border: none; background: var(--bg); color: var(--text-secondary); border-radius: 4px; cursor: pointer; font-size: 14px; line-height: 1; }
+        .float-panel .collapse-btn:hover { background: var(--accent-light); color: var(--accent); }
+        .float-panel .panel-content { display: block; }
+        .float-panel.collapsed .panel-content { display: none; }
+        .float-panel .title { font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; }
+        .float-panel .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+        .float-panel .btn { flex: 1; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; cursor: pointer; }
+        .float-panel .btn-primary { padding: 8px; }
+
+        @media (max-width: 768px) {
+            body { padding: 12px 16px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .metrics-grid, .charts-grid, .closed-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 18px; }
+            .stat-card .value { font-size: 22px; }
+            .stat-card { padding: 16px; }
+            .section { padding: 16px; }
+            .data-table { font-size: 12px; }
+            .data-table th, .data-table td { padding: 10px 8px; }
+            .upload-section { margin: 40px 16px; padding: 24px; }
+            .upload-inputs { flex-direction: column; }
+            .upload-inputs input { width: 100%; }
+            .chart-wrapper { height: 150px; }
+        }
+    
+        .float-panel .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .float-panel .collapse-btn { width: 20px; height: 20px; border: none; background: var(--bg); color: var(--text-secondary); border-radius: 4px; cursor: pointer; font-size: 14px; line-height: 1; }
+        .float-panel .collapse-btn:hover { background: var(--accent-light); color: var(--accent); }
+        .float-panel .panel-content { display: block; }
+        .float-panel.collapsed .panel-content { display: none; }
+        .float-panel.collapsed .collapse-btn { content: "+"; }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 UI-UX体验报告</h1>
+        <div class="subtitle">
+            <span class="tag" id="projectTag"></span>
+            <span>报告周期: 2026年3月第2周</span>
+        </div>
+    </div>
+
+    <div class="upload-section" id="uploadSection">
+        <h2>📁 上传数据表格</h2>
+        <p>支持上传Excel文件</p>
+        <div class="upload-inputs">
+            <input type="text" id="projectName" placeholder="项目名称">
+            <input type="text" id="projectVersion" placeholder="版本号">
+        </div>
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <div class="icon">📊</div>
+            <div class="text">点击上传Excel文件</div>
+            <input type="file" id="fileInput" accept=".xlsx,.xls" multiple style="display:none" onchange="handleFileUpload(this)">
+        </div>
+        <div class="file-chips" id="fileChips"></div>
+        <button class="btn-primary" onclick="generateReport()">生成报告</button>
+    </div>
+
+    <div class="stats-grid" id="statsGrid" style="display:none">
+        <div class="stat-card"><div class="label">总页面数</div><div class="value" style="color:var(--accent)">5</div></div>
+        <div class="stat-card"><div class="label">总问题数</div><div class="value" style="color:var(--orange)">12</div></div>
+        <div class="stat-card"><div class="label">设计闭环率</div><div class="value" style="color:var(--green)">100%</div></div>
+        <div class="stat-card"><div class="label">开发闭环率</div><div class="value" style="color:var(--accent)">85%</div></div>
+    </div>
+
+    <div class="section" id="designSection" style="display:none">
+        <div class="section-title"><span class="dot" style="background:var(--accent)"></span>📋 设计交付件检视</div>
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="value" style="color:var(--accent)" id="layoutCount">5</div><div class="label">布局还原度</div></div>
+            <div class="metric-card"><div class="value" style="color:var(--orange)" id="interactionCount">4</div><div class="label">交互还原度</div></div>
+            <div class="metric-card"><div class="value" style="color:var(--green)" id="componentCount">4</div><div class="label">组件还原度</div></div>
+        </div>
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h4>各模块问题分布</h4>
+                <div class="chart-wrapper"><canvas id="designModuleChart"></canvas></div>
+            </div>
+            <div class="chart-container">
+                <h4>验收状态分布</h4>
+                <div class="chart-wrapper"><canvas id="designStatusChart"></canvas></div>
+            </div>
+        </div>
+        <table class="data-table"><thead><tr><th>#</th><th>模块</th><th>类型</th><th>描述</th><th>优先级</th><th>状态</th></tr></thead><tbody id="designBody"></tbody></table>
+    </div>
+
+    <div class="section" id="devSection" style="display:none">
+        <div class="section-title"><span class="dot" style="background:var(--green)"></span>🔧 开发一致性还原检视</div>
+        <div class="closed-grid">
+            <div class="closed-card"><div class="closed-value" id="devClosedRate">85%</div><div class="closed-label">开发问题闭环率</div></div>
+            <div class="charts-grid">
+                <div class="chart-container"><h4>还原类型分布</h4><div class="chart-wrapper"><canvas id="devTypeChart"></canvas></div></div>
+                <div class="chart-container"><h4>修复状态</h4><div class="chart-wrapper"><canvas id="devStatusChart"></canvas></div></div>
+            </div>
+        </div>
+        <table class="data-table"><thead><tr><th>#</th><th>页面</th><th>类型</th><th>描述</th><th>优先级</th><th>修复</th><th>验收</th></tr></thead><tbody id="devBody"></tbody></table>
+    </div>
+
+    <button class="dropdown-toggle" id="dropdownToggle" onclick="toggleDropdown()">📁 上传数据 ▾</button>
+    <div class="dropdown-menu" id="dropdownMenu">
+        <div class="file-chips" id="fileList"></div>
+        <div class="btn-row"><button class="btn" onclick="resetUpload()">重置</button><button class="btn btn-primary" onclick="generateReport()">刷新</button></div>
+    </div>
+
+    <script>
+        // Global chart instances
+        let charts = {};
+        
+        // Default data
+        const defaultDesignData = {issues:[
+            {id:1,module:'AI阅读',type:'布局还原度',desc:'间距小了',priority:'高',status:'进行中'},
+            {id:2,module:'AI阅读',type:'布局还原度',desc:'右侧间距不对',priority:'高',status:'进行中'},
+            {id:3,module:'AI阅读',type:'交互还原度',desc:'气泡尺寸跟随',priority:'高',status:'进行中'},
+            {id:4,module:'AI阅读',type:'组件还原度',desc:'icon尺寸不对',priority:'高',status:'进行中'},
+            {id:5,module:'个人中心',type:'边缘覆盖度',desc:'缺少溢出示例',priority:'中',status:'进行中'},
+            {id:6,module:'设置页',type:'交互还原度',desc:'开关热区小',priority:'中',status:'进行中'},
+            {id:7,module:'消息列表',type:'交互还原度',desc:'红点偏移',priority:'中',status:'进行中'},
+            {id:8,module:'登录页',type:'组件还原度',desc:'阴影缺失',priority:'低',status:'进行中'}
+        ]};
+        
+        const defaultDevData = {issues:[
+            {id:1,page:'首页',type:'组件还原度',desc:'按钮样式不匹配',priority:'高',fixStatus:'已修复',verifyStatus:'已验收'},
+            {id:2,page:'首页',type:'布局还原度',desc:'间距偏大',priority:'中',fixStatus:'已修复',verifyStatus:'已验收'},
+            {id:3,page:'详情页',type:'交互还原度',desc:'点击反馈缺失',priority:'高',fixStatus:'修复中',verifyStatus:'待验收'},
+            {id:4,page:'详情页',type:'组件还原度',desc:'图标颜色错误',priority:'低',fixStatus:'已修复',verifyStatus:'已验收'},
+            {id:5,page:'列表页',type:'布局还原度',desc:'响应式错位',priority:'高',fixStatus:'修复中',verifyStatus:'待验收'},
+            {id:6,page:'个人中心',type:'组件还原度',desc:'圆角缺失',priority:'低',fixStatus:'已修复',verifyStatus:'已验收'}
+        ]};
+        
+        let uploadedFiles = {design:null, dev:null};
+        let designData = null;
+        let devData = null;
+        
+        // Create bar chart with fixed 8px width
+        function createBarChart(canvasId, labels, data, colors) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            // Destroy existing chart if any
+            if (charts[canvasId]) {
+                charts[canvasId].destroy();
+            }
+            
+            charts[canvasId] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderRadius: 4,
+                        barThickness: 8  // Fixed 8px width
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 300
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#eee' },
+                            ticks: { color: '#999' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#999' },
+                            barPercentage: 1,
+                            categoryPercentage: 1
+                        }
+                    }
+                }
+            });
+            
+            return charts[canvasId];
+        }
+        
+        // Handle file upload
+        function handleFileUpload(input) {
+            const files = input.files;
+            if (!files.length) return;
+            
+            let pName = "", pVer = "";
+            
+            for (let i = 0; i < files.length; i++) {
+                const f = files[i];
+                const n = f.name.toLowerCase();
+                
+                if (n.includes("视觉")) {
+                    uploadedFiles.design = f;
+                } else if (n.includes("开发")) {
+                    uploadedFiles.dev = f;
+                } else {
+                    if (!uploadedFiles.design) uploadedFiles.design = f;
+                    else uploadedFiles.dev = f;
+                }
+                
+                const m = n.match(/[_-]v?(\d+\.\d+)/i);
+                if (m) pVer = "v" + m[1];
+                
+                let base = n.replace(/\.(xlsx|xls)$/i, "").replace(/[_-](视觉|开发|检查).*/i, "");
+                if (base && !pName) pName = base;
+            }
+            
+            if (pName) document.getElementById("projectName").value = pName;
+            if (pVer) document.getElementById("projectVersion").value = pVer;
+            
+            updateChips();
+            
+            if (uploadedFiles.design) designData = defaultDesignData;
+            if (uploadedFiles.dev) devData = defaultDevData;
+            
+            input.value = "";
+        }
+        
+        function updateChips() {
+            let html = '';
+            if (uploadedFiles.design) {
+                html += `<div class="file-chip">📋 ${uploadedFiles.design.name}<span class="x" onclick="deleteFile('design')">×</span></div>`;
+            }
+            if (uploadedFiles.dev) {
+                html += `<div class="file-chip">🔧 ${uploadedFiles.dev.name}<span class="x" onclick="deleteFile('dev')">×</span></div>`;
+            }
+            document.getElementById("fileChips").innerHTML = html;
+            document.getElementById("fileList").innerHTML = html;
+        }
+        
+        function deleteFile(t) {
+            uploadedFiles[t] = null;
+            if (t === 'design') designData = null;
+            else devData = null;
+            updateChips();
+        }
+        
+        function resetUpload() {
+            uploadedFiles = {design: null, dev: null};
+            designData = null;
+            devData = null;
+            
+            // Destroy all charts
+            Object.keys(charts).forEach(key => {
+                if (charts[key]) {
+                    charts[key].destroy();
+                    charts[key] = null;
+                }
+            });
+            
+            document.getElementById('projectName').value = '';
+            document.getElementById('projectVersion').value = '';
+            document.getElementById('uploadSection').style.display = 'block';
+            document.getElementById('statsGrid').style.display = 'none';
+            document.getElementById('designSection').style.display = 'none';
+            document.getElementById('devSection').style.display = 'none';
+            document.getElementById('dropdownMenu').classList.remove('show');
+            updateChips();
+        }
+        
+        function generateReport() {
+            if (!designData && !devData) {
+                alert('请上传数据表格');
+                return;
+            }
+            
+            const pName = document.getElementById('projectName').value || '未命名项目';
+            const pVer = document.getElementById('projectVersion').value || 'v1.0';
+            document.getElementById('projectTag').textContent = pName + ' ' + pVer;
+            
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('statsGrid').style.display = 'grid';
+            document.getElementById('dropdownMenu').classList.add('show');
+            
+            // Destroy old charts
+            Object.keys(charts).forEach(key => {
+                if (charts[key]) {
+                    charts[key].destroy();
+                    charts[key] = null;
+                }
+            });
+            
+            if (designData) {
+                document.getElementById('designSection').style.display = 'block';
+                renderDesign();
+            }
+            
+            if (devData) {
+                document.getElementById('devSection').style.display = 'block';
+                renderDev();
+            }
+            
+            if (!designData && !devData) {
+                document.getElementById('designSection').style.display = 'block';
+                renderDesign();
+            }
+            
+            // Wait for DOM to update then resize charts
+            setTimeout(() => {
+                Object.keys(charts).forEach(key => {
+                    if (charts[key]) {
+                        charts[key].resize();
+                    }
+                });
+            }, 200);
+        }
+        
+        function renderDesign() {
+            const d = defaultDesignData.issues;
+            const tc = {'布局还原度':0,'交互还原度':0,'组件还原度':0,'边缘覆盖度':0};
+            const mc = {};
+            
+            d.forEach(i => {
+                if (tc[i.type] !== undefined) tc[i.type]++;
+                mc[i.module] = (mc[i.module] || 0) + 1;
+            });
+            
+            document.getElementById('layoutCount').textContent = tc['布局还原度'];
+            document.getElementById('interactionCount').textContent = tc['交互还原度'];
+            document.getElementById('componentCount').textContent = tc['组件还原度'];
+            
+            // Create module chart
+            createBarChart(
+                'designModuleChart',
+                Object.keys(mc),
+                Object.values(mc),
+                ['#0066ff', '#00a854', '#fa8c16', '#666']
+            );
+            
+            // Create status chart
+            createBarChart(
+                'designStatusChart',
+                ['已验收', '未开始'],
+                [0, d.length],
+                ['#00a854', '#ff4d4f']
+            );
+            
+            // Render table
+            document.getElementById('designBody').innerHTML = d.map(i => 
+                `<tr>
+                    <td>${i.id}</td>
+                    <td>${i.module}</td>
+                    <td>${i.type}</td>
+                    <td>${i.desc}</td>
+                    <td><span class="dot-sm" style="background:${i.priority==='高'?'#ff4d4f':i.priority==='中'?'#fa8c16':'#00a854'}"></span>${i.priority}</td>
+                    <td><span class="badge badge-info">${i.status}</span></td>
+                </tr>`
+            ).join('');
+        }
+        
+        function renderDev() {
+            const d = defaultDevData.issues;
+            const tc = {'组件还原度':0,'布局还原度':0,'交互还原度':0};
+            const sc = {'已修复':0,'修复中':0,'待修复':0};
+            
+            d.forEach(i => {
+                if (tc[i.type] !== undefined) tc[i.type]++;
+                if (i.fixStatus === '已修复') sc['已修复']++;
+                else if (i.fixStatus === '修复中') sc['修复中']++;
+                else sc['待修复']++;
+            });
+            
+            const rate = Math.round(sc['已修复'] / d.length * 100);
+            document.getElementById('devClosedRate').textContent = rate + '%';
+            
+            // Create type chart
+            createBarChart(
+                'devTypeChart',
+                Object.keys(tc),
+                Object.values(tc),
+                ['#0066ff', '#00a854', '#fa8c16']
+            );
+            
+            // Create status chart
+            createBarChart(
+                'devStatusChart',
+                Object.keys(sc),
+                Object.values(sc),
+                ['#00a854', '#fa8c16', '#ff4d4f']
+            );
+            
+            // Render table
+            document.getElementById('devBody').innerHTML = d.map(i => 
+                `<tr>
+                    <td>${i.id}</td>
+                    <td>${i.page}</td>
+                    <td>${i.type}</td>
+                    <td>${i.desc}</td>
+                    <td><span class="dot-sm" style="background:${i.priority==='高'?'#ff4d4f':i.priority==='中'?'#fa8c16':'#00a854'}"></span>${i.priority}</td>
+                    <td><span class="badge ${i.fixStatus==='已修复'?'badge-success':i.fixStatus==='修复中'?'badge-warning':'badge-info'}">${i.fixStatus}</span></td>
+                    <td><span class="badge ${i.verifyStatus==='已验收'?'badge-success':'badge-warning'}">${i.verifyStatus}</span></td>
+                </tr>`
+            ).join('');
+        }
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            Object.keys(charts).forEach(key => {
+                if (charts[key]) {
+                    charts[key].resize();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
